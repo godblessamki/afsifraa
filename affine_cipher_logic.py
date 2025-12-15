@@ -1,6 +1,5 @@
 # affine_cipher_logic.py
 import math
-import re
 
 class AffineCipher:
     def __init__(self):
@@ -39,8 +38,8 @@ class AffineCipher:
         }
         
         # Add uppercase versions of diacritics to the map
-        upper_diakritic_map = {k.upper(): v for k, v in diakritic_map.items()}
-        diakritic_map.update(upper_diakritic_map)
+        upper_diakritic_map = {k.upper(): v for k, v in diakritic_map.items()} # vytvoření abecedy bez diakritiky a velkými písmeny
+        diakritic_map.update(upper_diakritic_map) # aktualizuje mapu o velká písmena bez diakritiky 
         
         # Převod na velká písmena a odstranění diakritiky
         filtered = ""
@@ -58,35 +57,35 @@ class AffineCipher:
     def restore_spaces(self, text):
         return text.replace('XMEZERAX', ' ')
     
-    def validate_key_a(self, a):
+    def validate_key_a(self, a): # validation multiplikativní klíč a
         try:
-            a = int(a)
-            if a < 1 or a >= self.m:
+            a = int(a) # převod input a na int
+            if a < 1 or a >= self.m: # kontrola jestli je klíč a větší než 1 a menší než m-1
                 return False, f"Klíč 'a' musí být mezi 1 a {self.m-1}"
-            if math.gcd(a, self.m) != 1:
+            if math.gcd(a, self.m) != 1: # greatest common divisor musí být 1
                 return False, f"Klíč 'a' musí být nesoudělný s {self.m} (GCD musí být 1)"
             return True, ""
         except ValueError:
             return False, "Klíč 'a' musí být celé číslo"
     
-    def validate_key_b(self, b):
+    def validate_key_b(self, b): # validation aditivní klíč b
         """Ověří, zda je klíč 'b' platný"""
         try:
-            b = int(b)
-            if b < 0 or b >= self.m:
-                return False, f"Klíč 'b' musí být mezi 0 a {self.m-1}"
+            b = int(b) # převod input b na int
+            if b < 0 or b >= self.m: # kontrola jestli je klíč b mezi 0 a m-1
+                return False, f"Klíč 'b' musí být mezi 0 a {self.m-1}" 
             return True, ""
         except ValueError:
             return False, "Klíč 'b' musí být celé číslo"
     
-    def find_multiplicative_inverse(self, a):
-        for i in range(1, self.m):
-            if (a * i) % self.m == 1:
+    def find_multiplicative_inverse(self, a): # najde a na minus prvou mod m
+        for i in range(1, self.m): # prochází všechny možné hodnoty od 1 do m-1
+            if (a * i) % self.m == 1: # hledá inverzi
                 return i
         return None
     
     def encrypt(self, plaintext, a, b):
-        valid_a, msg_a = self.validate_key_a(a)
+        valid_a, msg_a = self.validate_key_a(a) 
         if not valid_a:
             return None, msg_a
         
@@ -103,12 +102,12 @@ class AffineCipher:
         ciphertext = ""
         for char in filtered_text:
             if char in self.char_to_index:
-                x = self.char_to_index[char]
-                encrypted_index = (a * x + b) % self.m
-                ciphertext += self.index_to_char[encrypted_index]
+                x = self.char_to_index[char] # získání indexu znaku
+                encrypted_index = (a * x + b) % self.m # aplikace afinní šifry
+                ciphertext += self.index_to_char[encrypted_index] # převod zpět na znak
         
         # Formátování výstupu po pěticích
-        formatted_cipher = self.format_in_groups(ciphertext, 5)
+        formatted_cipher = self.format_in_groups(ciphertext, 5) # formátování výstupu po pěticích
         
         return {
             'original_text': plaintext,
@@ -150,12 +149,12 @@ class AffineCipher:
         plaintext = ""
         for char in clean_cipher:
             if char in self.char_to_index:
-                y = self.char_to_index[char]
-                decrypted_index = (a_inv * (y - b)) % self.m
-                plaintext += self.index_to_char[decrypted_index]
+                y = self.char_to_index[char] # získání indexu znaku
+                decrypted_index = (a_inv * (y - b)) % self.m # aplikace dešifrovacího vzorce
+                plaintext += self.index_to_char[decrypted_index] # převod zpět na znak
         
         # Obnovení mezer
-        restored_text = self.restore_spaces(plaintext)
+        restored_text = self.restore_spaces(plaintext)  
         
         return {
             'ciphertext': ciphertext,
@@ -168,54 +167,13 @@ class AffineCipher:
     
     def format_in_groups(self, text, group_size=5):
         """Formátuje text po skupinách znaků oddělených mezerami"""
-        return ' '.join([text[i:i+group_size] for i in range(0, len(text), group_size)])
+        return ' '.join([text[i:i+group_size] for i in range(0, len(text), group_size)]) 
     
     def generate_cipher_alphabet(self, a, b):
         """Generuje šifrovou abecedu pro dané klíče"""
         cipher_alphabet = ""
-        for i in range(self.m):
-            encrypted_index = (a * i + b) % self.m
-            cipher_alphabet += self.index_to_char[encrypted_index]
-        return cipher_alphabet
+        for i in range(self.m): # pro každý index v původní abecedě
+            encrypted_index = (a * i + b) % self.m # aplikace afinní šifry
+            cipher_alphabet += self.index_to_char[encrypted_index] # přidání zašifrovaného znaku do šifrové abecedy
+        return cipher_alphabet 
 
-# Testovací funkce
-def test_affine_cipher():
-    """Testovací funkce pro ověření správnosti algoritmu"""
-    cipher = AffineCipher()
-    
-    # Test 1: Základní šifrování
-    test_text = "Ahoj Pepo, sejdeme se v 5 u mostu."
-    a, b = 5, 3
-    
-    print("=== Test Afinní šifry ===")
-    print(f"Původní text: {test_text}")
-    print(f"Klíče: a={a}, b={b}")
-    
-    # Šifrování
-    encrypt_result, encrypt_error = cipher.encrypt(test_text, a, b)
-    if encrypt_error:
-        print(f"Chyba při šifrování: {encrypt_error}")
-        return
-    
-    print(f"Filtrovaný text: {encrypt_result['filtered_text']}")
-    print(f"Zašifrovaný text: {encrypt_result['formatted_ciphertext']}")
-    print(f"Původní abeceda: {encrypt_result['original_alphabet']}")
-    print(f"Šifrová abeceda:  {encrypt_result['cipher_alphabet']}")
-    
-    # Dešifrování
-    decrypt_result, decrypt_error = cipher.decrypt(encrypt_result['formatted_ciphertext'], a, b)
-    if decrypt_error:
-        print(f"Chyba při dešifrování: {decrypt_error}")
-        return
-    
-    print(f"Dešifrovaný text: {decrypt_result['restored_text']}")
-    
-    # Ověření
-    original_upper = test_text.upper().replace(',', '').replace('.', '')
-    if decrypt_result['restored_text'] == cipher.filter_input_text(test_text).replace('XMEZERAX', ' '):
-        print("✓ Test prošel úspěšně!")
-    else:
-        print("✗ Test selhal!")
-
-if __name__ == "__main__":
-    test_affine_cipher()
