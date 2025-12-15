@@ -88,6 +88,7 @@ class AffineCipherGUI:
         ttk.Label(encrypt_frame, text="Plaintext:", style='Header.TLabel').pack(anchor=tk.W, pady=(0, 6))
         self.input_text = scrolledtext.ScrolledText(encrypt_frame, height=4, font=('Consolas', 11), wrap=tk.WORD, bg='#ffffff', fg='#000000', relief='flat')
         self.input_text.pack(fill=tk.BOTH, expand=True, pady=(0, 12))
+        self.input_text.insert("1.0", "útok na čeňka 123! @#$°")
         encrypt_buttons_frame = ttk.Frame(encrypt_frame)
         encrypt_buttons_frame.pack()
         encrypt_btn = ttk.Button(encrypt_buttons_frame, text="Encrypt", command=self.encrypt_text, style='Action.TButton')
